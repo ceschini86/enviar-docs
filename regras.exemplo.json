@@ -1,0 +1,20 @@
+{
+  "pessoas": {
+    "eu":     { "nome": "Eu",     "base": "documentos/eu" },
+    "outra":  { "nome": "Outra pessoa", "base": "documentos/outra" }
+  },
+  "tipos": [
+    { "id": "holerite", "nome": "Holerite", "pessoas": ["eu"],
+      "pasta": "trabalho/holerites/{ano}", "arquivo": "{ano}-{mes}-holerite", "campos": ["mes"] },
+    { "id": "rg", "nome": "RG", "pessoas": ["*"],
+      "pasta": { "eu": "identidade", "*": "" }, "arquivo": "rg-{pessoa}{-descricao}", "campos": ["descricao"],
+      "rotulos": { "descricao": "Lado (opcional: frente, verso)" } },
+    { "id": "ir", "nome": "Imposto de renda", "pessoas": ["eu"],
+      "pasta": "impostos/declaracao-{ano}", "arquivo": "{descricao}-declaracao-{ano}", "campos": ["ano", "descricao"],
+      "rotulos": { "descricao": "Fonte (ex.: banco)" } },
+    { "id": "compartilhado", "nome": "Pasta comum", "pessoas": ["*"],
+      "pasta": "/documentos/comum", "arquivo": "{descricao}-{pessoa}", "campos": ["descricao"] },
+    { "id": "outro", "nome": "Outro (pasta da pessoa)", "pessoas": ["*"],
+      "pasta": "", "arquivo": "{descricao}", "campos": ["descricao"] }
+  ]
+}

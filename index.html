@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviar documento</title>
+<style>
+:root {
+  --bg: #f6f6f4; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e2e2dc;
+  --accent: #2f6f4f; --accent-text: #ffffff; --warn: #9a5b00; --warn-bg: #fff4e0;
+  --error: #a3261b; --error-bg: #fde9e7; --ok: #2f6f4f; --ok-bg: #e6f2ea; --drop: #eef3ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --card: #20201e; --text: #ececea; --muted: #a0a09a; --line: #34342f;
+    --accent: #6fbf92; --accent-text: #0f1f16; --warn: #f0b45a; --warn-bg: #33270f;
+    --error: #f08a80; --error-bg: #3a1d1a; --ok: #6fbf92; --ok-bg: #18301f; --drop: #1c2620;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+h1 { font-size: 1.35rem; margin: 0; }
+#conta { color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.hidden { display: none !important; }
+label { display: block; font-size: .85rem; color: var(--muted); margin: 14px 0 4px; }
+select, input[type=text], input[type=month], input[type=number] {
+  width: 100%; padding: 10px 12px; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; }
+button { font: inherit; border: 0; border-radius: 8px; padding: 11px 16px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-text); width: 100%; margin-top: 18px; font-weight: 600; }
+button.primary:disabled { opacity: .45; cursor: not-allowed; }
+button.link { background: none; color: var(--accent); padding: 4px 0; text-decoration: underline; }
+#drop { display: block; border: 2px dashed var(--line); border-radius: 10px; padding: 22px 12px; text-align: center;
+  background: var(--drop); cursor: pointer; }
+#drop.over { border-color: var(--accent); }
+#drop strong { display: block; word-break: break-all; }
+#drop span { color: var(--muted); font-size: .85rem; }
+.destino { margin-top: 16px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+  font-family: ui-monospace, Consolas, monospace; font-size: .85rem; word-break: break-all; }
+.destino .pasta { color: var(--muted); }
+.msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: .9rem; }
+.msg.warn { background: var(--warn-bg); color: var(--warn); }
+.msg.error { background: var(--error-bg); color: var(--error); }
+.msg.ok { background: var(--ok-bg); color: var(--ok); }
+.msg a { color: inherit; font-weight: 600; }
+progress { width: 100%; margin-top: 12px; height: 8px; }
+.toggle { display: flex; justify-content: flex-end; margin-top: 10px; }
+#navegador { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; max-height: 260px; overflow: auto; }
+#trilha { padding: 8px 12px; font-size: .85rem; border-bottom: 1px solid var(--line); word-break: break-all; }
+#trilha button { padding: 0; background: none; color: var(--accent); }
+#pastas button { display: block; width: 100%; text-align: left; background: none; color: var(--text);
+  border-bottom: 1px solid var(--line); border-radius: 0; padding: 9px 12px; }
+#pastas button:hover { background: var(--drop); }
+#pastas .vazio { padding: 9px 12px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Enviar documento</h1>
+    <span id="conta"></span>
+  </header>
+
+  <section id="tela-login" class="card hidden">
+    <p>Entre com a conta Microsoft dona do OneDrive.</p>
+    <button class="primary" id="entrar">Entrar com Microsoft</button>
+  </section>
+
+  <section id="tela-app" class="card hidden">
+    <label for="arquivo" id="drop">
+      <strong id="drop-nome">Toque para escolher ou arraste o arquivo</strong>
+      <span id="drop-info">PDF, foto ou qualquer outro arquivo</span>
+    </label>
+    <input type="file" id="arquivo" class="hidden">
+
+    <div id="modo-regras">
+      <label for="pessoa">Pessoa</label>
+      <select id="pessoa"></select>
+      <label for="tipo">Tipo de documento</label>
+      <select id="tipo"></select>
+      <div id="campos"></div>
+    </div>
+
+    <div id="modo-manual" class="hidden">
+      <label>Pasta</label>
+      <div id="navegador"><div id="trilha"></div><div id="pastas"></div></div>
+      <label for="nome-manual">Nome do arquivo (sem extensão)</label>
+      <input type="text" id="nome-manual" autocomplete="off">
+    </div>
+
+    <div class="toggle"><button class="link" id="alternar">Escolher pasta manualmente</button></div>
+
+    <div class="destino" id="destino"><span class="pasta"></span><span class="nome"></span></div>
+    <div id="aviso"></div>
+    <progress id="progresso" class="hidden" max="1" value="0"></progress>
+    <button class="primary" id="enviar" disabled>Enviar</button>
+  </section>
+
+  <div id="status"></div>
+</main>
+<script src="vendor/msal-browser.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
